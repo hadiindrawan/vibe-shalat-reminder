@@ -250,3 +250,13 @@ test('switched on: /shalat skip lifts it; prompts not from the person are never 
   expect((await $.prompt.submit(typed('mine'))).drop).toBeUndefined()
   expect((await $.command.run(shalatSkip)).text).toBe('Nothing is paused right now.')
 })
+
+test('switched on: two prompts sent during the pause both come back, in order', { options: { pauseAtAdzan: true } }, async ($, on) => {
+  const { clock, suggested } = world(on, { at: '15:20' })
+  await start($, clock)
+  expect((await $.prompt.submit(typed('first'))).drop).toBeDefined()
+  expect((await $.prompt.submit(typed('second'))).drop).toBeDefined()
+  await clock.set(wib('15:29'))
+  await clock.advance(30_000)
+  expect(suggested).toEqual(['first\n\nsecond'])
+})

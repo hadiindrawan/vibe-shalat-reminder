@@ -7,6 +7,7 @@
  */
 
 export * from './types.ts'
+export { cleanText } from './json.ts'
 export * from './time.ts'
 export * from './alerts.ts'
 export * from './location.ts'

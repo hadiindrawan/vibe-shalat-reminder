@@ -2,8 +2,8 @@
  * Where the person is: an IP lookup (free, no key) or a city they typed.
  */
 
-import { isObject, num, parseJson, str } from './json.ts'
-import { parseOffset } from './time.ts'
+import { cleanText, isObject, num, parseJson, safeStr } from './json.ts'
+import { MAX_OFFSET_MINUTES, parseOffset } from './time.ts'
 import type { Fetcher, Location } from './types.ts'
 
 /** ipwho.is first, ipapi.co as the fallback. Both are free and need no key. */
@@ -14,32 +14,37 @@ export function parseIpLookup(text: string): Location {
   const body = parseJson(text, 'The IP lookup')
   if (!isObject(body)) throw new Error('The IP lookup answered nothing usable')
   if (body.success === false || body.error === true) {
-    throw new Error(`The IP lookup failed: ${str(body.message) ?? str(body.reason) ?? 'unknown'}`)
+    throw new Error(`The IP lookup failed: ${safeStr(body.message) ?? safeStr(body.reason) ?? 'unknown'}`)
   }
-  const city = str(body.city)
-  const country = str(body.country) ?? str(body.country_name)
+  const city = safeStr(body.city)
+  const country = safeStr(body.country) ?? safeStr(body.country_name)
   if (!city || !country) throw new Error('The IP lookup did not name a city')
 
   // ipwho.is: timezone { id, offset (seconds) }; ipapi.co: timezone, utc_offset "+0700".
   const tz = body.timezone
-  const timeZone = isObject(tz) ? str(tz.id) : str(tz)
+  const timeZone = isObject(tz) ? safeStr(tz.id, 40) : safeStr(tz, 40)
   const offsetSeconds = isObject(tz) ? num(tz.offset) : undefined
   const utcOffsetMinutes =
     offsetSeconds !== undefined
       ? Math.round(offsetSeconds / 60)
-      : parseOffset(str(body.utc_offset) ?? '')
+      : parseOffset(safeStr(body.utc_offset, 10) ?? '')
 
   const location: Location = { city, country, source: 'ip' }
-  const region = str(body.region)
-  const countryCode = str(body.country_code)
-  const latitude = num(body.latitude)
-  const longitude = num(body.longitude)
+  const region = safeStr(body.region)
+  const code = safeStr(body.country_code, 3)
+  const countryCode = code && /^[A-Za-z]{2,3}$/.test(code) ? code : undefined
+  const lat = num(body.latitude)
+  const lon = num(body.longitude)
+  const latitude = lat !== undefined && Math.abs(lat) <= 90 ? lat : undefined
+  const longitude = lon !== undefined && Math.abs(lon) <= 180 ? lon : undefined
   if (region) location.region = region
   if (countryCode) location.countryCode = countryCode.toUpperCase()
   if (latitude !== undefined) location.latitude = latitude
   if (longitude !== undefined) location.longitude = longitude
   if (timeZone) location.timeZone = timeZone
-  if (utcOffsetMinutes !== undefined) location.utcOffsetMinutes = utcOffsetMinutes
+  if (utcOffsetMinutes !== undefined && Math.abs(utcOffsetMinutes) <= MAX_OFFSET_MINUTES) {
+    location.utcOffsetMinutes = utcOffsetMinutes
+  }
 
   return location
 }
@@ -67,7 +72,7 @@ export type CityInput = { city: string; country?: string }
 
 /** `Bandung` → { city }; `Istanbul, Turkey` → { city, country }. */
 export function parseCityInput(input: string): CityInput {
-  const parts = input
+  const parts = cleanText(input, 100)
     .split(',')
     .map(p => p.trim())
     .filter(Boolean)

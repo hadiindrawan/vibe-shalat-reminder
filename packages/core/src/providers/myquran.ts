@@ -9,7 +9,7 @@
  * a small change in how the answer is nested does not break them.
  */
 
-import { isObject, parseJson, str, type Json } from '../json.ts'
+import { isObject, parseJson, safeStr, str, type Json } from '../json.ts'
 import { localDate, parseLocalTime } from '../time.ts'
 import type { Fetcher, Prayer, Schedule } from '../types.ts'
 
@@ -73,10 +73,10 @@ async function getJson(fetch: Fetcher, url: string): Promise<unknown> {
 
 function cityFrom(item: unknown): MyQuranCity | null {
   if (!isObject(item)) return null
-  const id = str(item.id)
-  const name = str(item.lokasi) ?? str(item.kabko) ?? str(item.nama) ?? str(item.name)
-  if (!id || !name) return null
-  const province = str(item.prov) ?? str(item.provinsi) ?? str(item.daerah)
+  const id = safeStr(item.id, 64)
+  const name = safeStr(item.lokasi) ?? safeStr(item.kabko) ?? safeStr(item.nama) ?? safeStr(item.name)
+  if (!id || !/^[\w-]+$/.test(id) || !name) return null
+  const province = safeStr(item.prov) ?? safeStr(item.provinsi) ?? safeStr(item.daerah)
 
   return province ? { id, name, province } : { id, name }
 }
@@ -178,7 +178,7 @@ function findPlace(node: unknown): string | undefined {
   if (!isObject(node)) return undefined
   const data = isObject(node.data) ? node.data : node
 
-  return str(data.kabko) ?? str(data.lokasi) ?? str(data.nama)
+  return safeStr(data.kabko) ?? safeStr(data.lokasi) ?? safeStr(data.nama)
 }
 
 /** Today's schedule for a MyQuran city id. */

@@ -34,9 +34,10 @@ export function fileStorage(file: string = defaultCacheFile()): Storage {
     set: async (key, value) => {
       const data = load()
       data[key] = value
-      mkdirSync(dirname(file), { recursive: true })
+      // The cache holds your approximate location: readable by you alone.
+      mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
       const tmp = `${file}.${process.pid}.tmp`
-      writeFileSync(tmp, JSON.stringify(data, null, 2))
+      writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 })
       renameSync(tmp, file)
     },
   }

@@ -1,9 +1,0 @@
-file 'desktop-normal.png'
-duration 3.2
-file 'desktop-collapsed.png'
-duration 2.2
-file 'desktop-headsup.png'
-duration 3.2
-file 'desktop-due.png'
-duration 3.8
-file 'desktop-due.png'

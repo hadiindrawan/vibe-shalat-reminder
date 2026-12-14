@@ -1,5 +1,7 @@
 # vibe-shalat-reminder
 
+[![CI](https://github.com/hadiindrawan/vibe-shalat-reminder/actions/workflows/ci.yml/badge.svg)](https://github.com/hadiindrawan/vibe-shalat-reminder/actions/workflows/ci.yml)
+
 A Claude Code mod that keeps the five daily prayers in view while you work. A
 small band above the prompt shows the next prayer and a countdown, today's
 five times, a quiet heads-up 10 minutes before, and a green reminder when the
@@ -163,12 +165,23 @@ npm test             # core: time math, city lookup, cache, alerts, i18n, CLI (A
 npm run test:plugin  # the band, run by Claude Code's own test host
 npm run typecheck
 npm run validate     # claude plugin validate .
-scripts/demo/build.sh   # rebuild the demo GIFs in docs/ (needs ffmpeg and Playwright)
 claude --plugin-dir .   # try the band from this checkout
 ```
 
 The tests never call the real APIs. The fixtures in `packages/core/test/fixtures/`
 follow the documented response formats.
+
+## Contributing
+
+Contributions are welcome, from a typo or a new language to an adapter for
+another tool. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests and how
+to add a language, and the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Security
+
+Please report vulnerabilities privately, as described in
+[SECURITY.md](SECURITY.md). That file also lists exactly what the mod can
+access in your Claude Code session.
 
 ## Privacy
 

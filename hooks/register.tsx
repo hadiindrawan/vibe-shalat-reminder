@@ -11,6 +11,7 @@ import {
   alertState,
   buildPause,
   buildView,
+  cleanText,
   clearManualCity,
   dismiss,
   getSnapshot,
@@ -100,13 +101,36 @@ async function currentPause($: EngineInterface): Promise<PauseView | null> {
   return buildPause(snapshot, await $.clock.now(), lang, await read($, alerts), pauseMs)
 }
 
+/** Held prompts are kept at most this long, then dropped unread. */
+const HELD_MAX_AGE_MS = 3 * 60 * 60_000
+/** At most this many characters are kept, all held prompts together. */
+const HELD_MAX_CHARS = 20_000
+
+type Held = { text: string; at: number }
+
+function asHeld(value: unknown): Held | null {
+  if (typeof value !== 'object' || value === null) return null
+  const h = value as Partial<Held>
+
+  return typeof h.text === 'string' && h.text !== '' && typeof h.at === 'number' ? { text: h.text, at: h.at } : null
+}
+
+/** Keeps a prompt sent during the pause, after any held before it. */
+async function hold($: EngineInterface, text: string) {
+  const at = await $.clock.now()
+  const earlier = asHeld(await $.store.get(STORE.held))
+  const joined = earlier && at - earlier.at < HELD_MAX_AGE_MS ? `${earlier.text}\n\n${text}` : text
+  await $.store.set(STORE.held, { text: joined.slice(0, HELD_MAX_CHARS), at })
+}
+
 /** Once the pause is over, offers the held prompt back as a suggestion (Tab takes it). */
 async function restoreHeld($: EngineInterface) {
-  const held = await $.store.get(STORE.held)
-  if (typeof held !== 'string' || held === '') return
+  const held = asHeld(await $.store.get(STORE.held))
+  if (!held) return
   if (await currentPause($)) return
   await $.store.set(STORE.held, null)
-  await $.prompt.suggest({ text: held }).catch(() => undefined)
+  if ((await $.clock.now()) - held.at > HELD_MAX_AGE_MS) return
+  await $.prompt.suggest({ text: held.text }).catch(() => undefined)
   $.ui.toast(tr.t('pause.restored'))
 }
 
@@ -177,7 +201,7 @@ export const register: Register = (on, options: Options) => {
     if (pauseMs <= 0 || e.command || !isFromUser(e.origin)) return next(e)
     const pause = await currentPause($)
     if (!pause) return next(e)
-    await $.store.set(STORE.held, e.text)
+    await hold($, e.text)
 
     return { drop: pause.blocked }
   })
@@ -274,7 +298,7 @@ export const register: Register = (on, options: Options) => {
           <Box flexDirection="row" gap={1}>
             {state.message !== null && (
               <Text dimColor wrap="truncate-end">
-                {state.message}
+                {cleanText(state.message, 160)}
               </Text>
             )}
             {isManual && !state.isBusy && (
@@ -296,7 +320,7 @@ export const register: Register = (on, options: Options) => {
       return (
         <Box flexDirection="row" gap={1}>
           <Text dimColor wrap="truncate-end">
-            {error ? tr.t('band.unavailable', { reason: error }) : tr.t('band.loading')}
+            {error ? tr.t('band.unavailable', { reason: cleanText(error, 160) }) : tr.t('band.loading')}
           </Text>
           {error !== null && (
             <Button key="retry" label={tr.t('buttons.retry')} onPress={() => refresh($, true)} />
