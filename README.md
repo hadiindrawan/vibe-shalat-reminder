@@ -27,6 +27,9 @@ time comes.
     Kemenag calculation method (method 20).
   - Times are fetched once a day and cached, so the band keeps working offline
     (it then shows *offline*).
+- **Pause at adzan (optional, off by default):** at prayer time, your new
+  prompts are held until you press **Done praying**, so you step away instead
+  of starting another task. See [Pause at adzan](#pause-at-adzan).
 - **Location:** your city is detected by IP once a day. **Change city** sets it
   by hand, and a city you set stays until you press **Use my location**.
 
@@ -52,6 +55,26 @@ Run `/config` and find **vibe-shalat-reminder**:
 | --- | --- | --- | --- |
 | `language` | `en`, `id` | `en` | `en` labels: Fajr, Dhuhr, Asr, Maghrib, Isha. `id` labels: Subuh, Dzuhur, Ashar, Maghrib, Isya. |
 | `notify` | `true`, `false` | `false` | Also sends a system notification for the heads-up and at prayer time. |
+| `pauseAtAdzan` | `true`, `false` | `false` | Holds your new prompts at prayer time. See below. |
+| `pauseMinutes` | `1` to `60` | `15` | How long the pause lasts if you don't press **Done praying**. |
+
+### Pause at adzan
+
+The pause is off until you turn on `pauseAtAdzan`. When it's on:
+
+- From the prayer time, a prompt you send isn't sent. You see *"Paused for
+  Asr until 15:29. Press Done praying to continue, or type /shalat skip."*
+- Your message is kept. When the pause ends, it comes back as a suggestion in
+  the prompt box: press **Tab** to use it.
+- The pause ends when you press **Done praying**, when `pauseMinutes` have
+  passed, or for 10 minutes when you press **Remind in 10 min**.
+- `/shalat skip` lifts it right away for this prayer, for something urgent.
+  The green reminder stays.
+- Only your own prompts are held. Work Claude is already doing keeps running,
+  and slash commands, background-task notifications, scheduled tasks and
+  messages from other sessions are never held.
+
+`/shalat` on its own prints the next prayer and today's times.
 
 ### Setting your city
 

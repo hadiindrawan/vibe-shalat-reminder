@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { alertState, dismiss, NO_ALERTS, snooze } from '../src/alerts.ts'
+import { alertState, dismiss, NO_ALERTS, pauseState, skipPause, snooze } from '../src/alerts.ts'
 import { MINUTE } from '../src/time.ts'
 import { jakartaSchedule, wib } from './helpers.ts'
 
@@ -68,5 +68,42 @@ describe('alert states', () => {
 
   test('snoozing sets the time 10 minutes on', () => {
     expect(snooze(NO_ALERTS, 1000).snoozedUntil).toBe(1000 + 10 * MINUTE)
+  })
+})
+
+describe('the adzan pause', () => {
+  test('paused from the prayer time for 15 minutes', () => {
+    expect(pauseState(s, at('15:13')).isPaused).toBe(false)
+    const p = pauseState(s, at('15:14'))
+    expect(p.isPaused && p.prayer.name).toBe('asr')
+    expect(p.isPaused && p.until).toBe(at('15:29'))
+    expect(pauseState(s, at('15:28')).isPaused).toBe(true)
+    expect(pauseState(s, at('15:29')).isPaused).toBe(false)
+  })
+
+  test('the length can be set', () => {
+    expect(pauseState(s, at('15:40'), NO_ALERTS, 30 * MINUTE).isPaused).toBe(true)
+    expect(pauseState(s, at('15:15'), NO_ALERTS, 0).isPaused).toBe(false)
+  })
+
+  test('"Done praying" lifts it', () => {
+    expect(pauseState(s, at('15:20'), dismiss(NO_ALERTS, s, asr)).isPaused).toBe(false)
+  })
+
+  test('"Remind in 10 min" lifts it for 10 minutes', () => {
+    const prefs = snooze(NO_ALERTS, at('15:15'))
+    expect(pauseState(s, at('15:20'), prefs).isPaused).toBe(false)
+    expect(pauseState(s, at('15:25'), prefs).isPaused).toBe(true)
+  })
+
+  test('skip lifts it for this prayer only, and keeps the reminder', () => {
+    const prefs = skipPause(NO_ALERTS, s, asr)
+    expect(pauseState(s, at('15:20'), prefs).isPaused).toBe(false)
+    expect(alertState(s, at('15:20'), prefs).kind).toBe('due')
+    expect(pauseState(s, at('18:08'), prefs).isPaused).toBe(true)
+  })
+
+  test('nothing is paused before Fajr', () => {
+    expect(pauseState(s, at('03:00')).isPaused).toBe(false)
   })
 })

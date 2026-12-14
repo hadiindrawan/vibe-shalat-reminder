@@ -19,8 +19,10 @@ export const DUE_WINDOW_MS = 60 * MINUTE
 export type AlertPrefs = {
   /** Prayers marked done, as `YYYY-MM-DD:name`. */
   dismissed: string[]
-  /** Epoch ms until which the due state is hidden. */
+  /** Epoch ms until which the due state (and the adzan pause) is hidden. */
   snoozedUntil?: number
+  /** The prayer whose adzan pause was lifted early (`/shalat skip`), as `YYYY-MM-DD:name`. */
+  unpaused?: string
 }
 
 export const NO_ALERTS: AlertPrefs = { dismissed: [] }
@@ -69,4 +71,41 @@ export function dismiss(prefs: AlertPrefs, schedule: Schedule, prayer: Prayer): 
 /** "Remind in 10 min". */
 export function snooze(prefs: AlertPrefs, now: number): AlertPrefs {
   return { ...prefs, snoozedUntil: now + SNOOZE_MS }
+}
+
+/** How long prompts stay paused after the adzan, unless "Done praying" comes first. */
+export const DEFAULT_PAUSE_MS = 15 * MINUTE
+
+export type PauseState =
+  | { isPaused: false }
+  | { isPaused: true; prayer: Prayer; until: number }
+
+/**
+ * Whether the person's prompts are paused for the adzan: from the prayer time
+ * for `pauseMs`, unless the prayer is marked done, the reminder is snoozed, or
+ * the pause was lifted with `skipPause`.
+ */
+export function pauseState(
+  schedule: Schedule,
+  now: number,
+  prefs: AlertPrefs = NO_ALERTS,
+  pauseMs: number = DEFAULT_PAUSE_MS,
+): PauseState {
+  const current = currentPrayer(schedule, now)
+  if (!current || pauseMs <= 0) return { isPaused: false }
+  const key = prayerKey(schedule, current)
+  const until = current.at + pauseMs
+  const isLifted =
+    now >= until ||
+    prefs.dismissed.includes(key) ||
+    prefs.unpaused === key ||
+    (prefs.snoozedUntil ?? 0) > now
+  if (isLifted) return { isPaused: false }
+
+  return { isPaused: true, prayer: current, until }
+}
+
+/** `/shalat skip`: lifts this prayer's pause, keeping its reminder. */
+export function skipPause(prefs: AlertPrefs, schedule: Schedule, prayer: Prayer): AlertPrefs {
+  return { ...prefs, unpaused: prayerKey(schedule, prayer) }
 }

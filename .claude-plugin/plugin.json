@@ -1,6 +1,6 @@
 {
   "name": "vibe-shalat-reminder",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A band above the prompt that reminds you of the five daily prayers: next prayer, today's times and gentle alerts.",
   "author": {
     "name": "Hadi Indrawan",
@@ -34,6 +34,18 @@
       "title": "System notifications",
       "description": "Also send a native notification at the heads-up and at prayer time",
       "default": false
+    },
+    "pauseAtAdzan": {
+      "type": "boolean",
+      "title": "Pause prompts at adzan",
+      "description": "At prayer time, hold your new prompts until you press Done praying (Claude keeps finishing work already running). /shalat skip lifts it.",
+      "default": false
+    },
+    "pauseMinutes": {
+      "type": "number",
+      "title": "Pause length (minutes)",
+      "description": "How long the adzan pause lasts if Done praying is not pressed (1 to 60)",
+      "default": 15
     }
   },
   "icon": "./.claude-plugin/icon.png"

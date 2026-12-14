@@ -31,7 +31,7 @@ export type Schedule = {
 
 export type Snapshot = { location: Location; schedule: Schedule; isStale: boolean }
 
-export type AlertPrefs = { dismissed: string[]; snoozedUntil?: number }
+export type AlertPrefs = { dismissed: string[]; snoozedUntil?: number; unpaused?: string }
 
 export type BandUi = {
   /** Our own one-line mode (Claude Code's [-] hides the band entirely). */

@@ -1,17 +1,27 @@
 {
   "name": "@vibe-shalat/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Prayer times, location, cache, alerts and i18n for vibe-shalat-reminder. No editor dependency.",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
-  "bin": { "shalat": "dist/node/cli.js" },
-  "files": ["dist", "i18n"],
-  "engines": { "node": ">=20" },
+  "bin": {
+    "shalat": "dist/node/cli.js"
+  },
+  "files": [
+    "dist",
+    "i18n"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json"
   }

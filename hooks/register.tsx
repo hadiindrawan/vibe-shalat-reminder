@@ -9,16 +9,20 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import {
   alertState,
+  buildPause,
   buildView,
   clearManualCity,
   dismiss,
   getSnapshot,
   localDate,
   NO_ALERTS,
+  pauseState,
   setManualCity,
+  skipPause,
   snooze,
   translator,
   type Deps,
+  type PauseView,
   type Snapshot as CoreSnapshot,
 } from '../packages/core/src/index.ts'
 import type { AlertPrefs, BandData, BandUi, Snapshot } from '../types'
@@ -39,9 +43,15 @@ const alerts = atom({ plugin: 'vibe-shalat-reminder', key: 'alerts' } as const, 
 })
 
 // Kept across sessions in $.store, beside the core's own cache keys.
-const STORE = { collapsed: 'band.isCollapsed', alerts: 'band.alerts', lastAlert: 'band.lastAlert' }
+const STORE = {
+  collapsed: 'band.isCollapsed',
+  alerts: 'band.alerts',
+  lastAlert: 'band.lastAlert',
+  /** A prompt held during the adzan pause, given back when it ends. */
+  held: 'band.heldPrompt',
+}
 
-type Options = { language?: string; notify?: boolean }
+type Options = { language?: string; notify?: boolean; pauseAtAdzan?: boolean; pauseMinutes?: number }
 
 /** The core's ports, answered by Claude Code: network, store, clock. */
 async function coreDeps($: EngineInterface): Promise<Deps> {
@@ -72,7 +82,41 @@ const toState = (s: CoreSnapshot): Snapshot => s
 let lang = 'en'
 let tr = translator(lang)
 let shouldNotify = false
+let pauseMs = 0
 let lastAttempt = 0
+
+/** Changes the alert prefs (done, snooze, skip) and keeps them across sessions. */
+async function savePrefs($: EngineInterface, change: (p: AlertPrefs) => AlertPrefs) {
+  const prefs = await update($, alerts, change)
+  await $.store.set(STORE.alerts, prefs)
+}
+
+/** The adzan pause right now, or null (also when the option is off). */
+async function currentPause($: EngineInterface): Promise<PauseView | null> {
+  if (pauseMs <= 0) return null
+  const { snapshot } = await read($, data)
+  if (!snapshot) return null
+
+  return buildPause(snapshot, await $.clock.now(), lang, await read($, alerts), pauseMs)
+}
+
+/** Once the pause is over, offers the held prompt back as a suggestion (Tab takes it). */
+async function restoreHeld($: EngineInterface) {
+  const held = await $.store.get(STORE.held)
+  if (typeof held !== 'string' || held === '') return
+  if (await currentPause($)) return
+  await $.store.set(STORE.held, null)
+  await $.prompt.suggest({ text: held }).catch(() => undefined)
+  $.ui.toast(tr.t('pause.restored'))
+}
+
+/** The user's own prompt: typed at the prompt, sent from the phone/web bridge, or submitted as theirs. */
+function isFromUser(origin: unknown): boolean {
+  if (typeof origin !== 'object' || origin === null) return false
+  const o = origin as { kind?: string; asUser?: boolean }
+
+  return o.kind === 'composer' || o.kind === 'bridge' || o.asUser === true
+}
 
 async function refresh($: EngineInterface, force = false) {
   lastAttempt = await $.clock.now()
@@ -118,15 +162,46 @@ async function tick($: EngineInterface) {
   const shouldRetry = (snapshot === null || snapshot.isStale) && at - lastAttempt > RETRY_MS
   if (isNewDay || shouldRetry) await refresh($)
   await announce($, at)
+  await restoreHeld($)
 }
 
 export const register: Register = (on, options: Options) => {
   lang = options.language ?? 'en'
   tr = translator(lang)
   shouldNotify = options.notify === true
+  pauseMs = options.pauseAtAdzan === true ? Math.min(60, Math.max(1, options.pauseMinutes ?? 15)) * 60_000 : 0
+
+  // The adzan pause: hold the person's new prompts. Work already running, slash
+  // commands, and prompts from anywhere else (notifications, peers, schedules) go on.
+  on('prompt.submit', async ($, e, next) => {
+    if (pauseMs <= 0 || e.command || !isFromUser(e.origin)) return next(e)
+    const pause = await currentPause($)
+    if (!pause) return next(e)
+    await $.store.set(STORE.held, e.text)
+
+    return { drop: pause.blocked }
+  })
+
+  on('command.run', { command: 'shalat' }, async ($, e) => {
+    const { snapshot } = await read($, data)
+    if (e.args.trim() === 'skip') {
+      const at = await $.clock.now()
+      const state = snapshot ? pauseState(snapshot.schedule, at, await read($, alerts), pauseMs) : null
+      if (!snapshot || !state?.isPaused) return { text: tr.t('pause.notPaused') }
+      await savePrefs($, p => skipPause(p, snapshot.schedule, state.prayer))
+      await restoreHeld($)
+
+      return { text: tr.t('pause.skipped', { prayer: tr.prayer(state.prayer.name) }) }
+    }
+    if (!snapshot) return { text: tr.t('band.loading') }
+    const view = buildView(snapshot, await $.clock.now(), lang, await read($, alerts))
+
+    return { text: [view.alert ?? view.headline, view.times.map(t => `${t.label} ${t.time}`).join('  ')].join('\n') }
+  })
 
   on('session.start', async ($, e, next) => {
     const result = await next(e)
+    await $.command.register({ name: 'shalat', description: tr.t('pause.command') })
     const isCollapsed = (await $.store.get(STORE.collapsed)) === true
     const saved = (await $.store.get(STORE.alerts)) as AlertPrefs | undefined
     await update($, ui, u => ({ ...u, isCollapsed }))
@@ -153,10 +228,6 @@ export const register: Register = (on, options: Options) => {
     ])
 
     const setUi = (change: Partial<BandUi>) => update($, ui, u => ({ ...u, ...change }))
-    const setPrefs = async (change: (p: AlertPrefs) => AlertPrefs) => {
-      const nextPrefs = await update($, alerts, change)
-      await $.store.set(STORE.alerts, nextPrefs)
-    }
     const setCollapsed = async (isCollapsed: boolean) => {
       await setUi({ isCollapsed })
       await $.store.set(STORE.collapsed, isCollapsed)
@@ -245,7 +316,10 @@ export const register: Register = (on, options: Options) => {
       const current = alertState(snapshot.schedule, at, prefs)
       const due = current.kind === 'due' ? current.prayer : null
 
+      const pause = buildPause(snapshot, at, lang, prefs, pauseMs)
+
       return (
+        <Box flexDirection="column">
         <Box flexDirection="row" gap={1} flexWrap="wrap">
           <Text color="success" bold>
             {view.alert}
@@ -254,12 +328,22 @@ export const register: Register = (on, options: Options) => {
             key="done"
             label={tr.t('buttons.done')}
             variant="primary"
-            onPress={() => (due ? setPrefs(p => dismiss(p, snapshot.schedule, due)) : undefined)}
+            onPress={async () => {
+              if (due) await savePrefs($, p => dismiss(p, snapshot.schedule, due))
+              await restoreHeld($)
+            }}
           />
           <Button key="remind" label={tr.t('buttons.remind')} onPress={async () => {
             const pressedAt = await $.clock.now()
-            await setPrefs(p => snooze(p, pressedAt))
+            await savePrefs($, p => snooze(p, pressedAt))
+            await restoreHeld($)
           }} />
+        </Box>
+        {pause !== null && (
+          <Text dimColor italic>
+            {pause.banner}
+          </Text>
+        )}
         </Box>
       )
     }

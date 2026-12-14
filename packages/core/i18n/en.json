@@ -42,5 +42,13 @@
   "notify": {
     "headsUpTitle": "{prayer} soon",
     "dueTitle": "Time for {prayer}"
+  },
+  "pause": {
+    "blocked": "Paused for {prayer} until {time}. Press Done praying to continue, or type /shalat skip.",
+    "banner": "Prompts paused until {time} · your message will be kept",
+    "skipped": "Pause lifted for {prayer}.",
+    "notPaused": "Nothing is paused right now.",
+    "restored": "Your message is back in the prompt: press Tab to use it.",
+    "command": "Prayer times. /shalat skip lifts the adzan pause."
   }
 }

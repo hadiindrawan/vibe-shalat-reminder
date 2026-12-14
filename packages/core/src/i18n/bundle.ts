@@ -46,6 +46,14 @@ export const BUNDLE: Record<string, unknown> = {
     "notify": {
       "headsUpTitle": "{prayer} soon",
       "dueTitle": "Time for {prayer}"
+    },
+    "pause": {
+      "blocked": "Paused for {prayer} until {time}. Press Done praying to continue, or type /shalat skip.",
+      "banner": "Prompts paused until {time} · your message will be kept",
+      "skipped": "Pause lifted for {prayer}.",
+      "notPaused": "Nothing is paused right now.",
+      "restored": "Your message is back in the prompt: press Tab to use it.",
+      "command": "Prayer times. /shalat skip lifts the adzan pause."
     }
   },
   "id": {
@@ -92,6 +100,14 @@ export const BUNDLE: Record<string, unknown> = {
     "notify": {
       "headsUpTitle": "Sebentar lagi {prayer}",
       "dueTitle": "Waktunya {prayer}"
+    },
+    "pause": {
+      "blocked": "Dijeda untuk {prayer} sampai {time}. Tekan Sudah sholat untuk lanjut, atau ketik /shalat skip.",
+      "banner": "Prompt dijeda sampai {time} · pesan Anda disimpan",
+      "skipped": "Jeda untuk {prayer} dibuka.",
+      "notPaused": "Tidak ada yang sedang dijeda.",
+      "restored": "Pesan Anda kembali di kolom prompt: tekan Tab untuk memakainya.",
+      "command": "Jadwal sholat. /shalat skip membuka jeda adzan."
     }
   },
 }

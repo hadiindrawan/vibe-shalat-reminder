@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest'
 
 import { dismiss, NO_ALERTS } from '../src/alerts.ts'
 import { flattenKeys, LANGUAGES, translator } from '../src/i18n/index.ts'
-import { buildView } from '../src/view.ts'
+import { buildPause, buildView } from '../src/view.ts'
 import { main } from '../src/node/cli.ts'
 import type { Snapshot } from '../src/types.ts'
 import { deps, jakartaSchedule, JAKARTA_ROUTES, memoryStorage, mockFetch, wib } from './helpers.ts'
@@ -118,5 +118,16 @@ describe('the CLI', () => {
 
   test('unknown command', async () => {
     expect((await run(['bogus'])).code).toBe(2)
+  })
+})
+
+describe('the pause text', () => {
+  test('English and Indonesian', () => {
+    const en = buildPause(snapshot, at('15:16'), 'en', NO_ALERTS, 15 * 60_000)
+    expect(en?.blocked).toBe('Paused for Asr until 15:29. Press Done praying to continue, or type /shalat skip.')
+    expect(en?.banner).toBe('Prompts paused until 15:29 · your message will be kept')
+    const id = buildPause(snapshot, at('15:16'), 'id', NO_ALERTS, 15 * 60_000)
+    expect(id?.blocked).toMatch(/^Dijeda untuk Ashar sampai 15:29/)
+    expect(buildPause(snapshot, at('15:30'), 'en', NO_ALERTS, 15 * 60_000)).toBeNull()
   })
 })

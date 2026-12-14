@@ -42,5 +42,13 @@
   "notify": {
     "headsUpTitle": "Sebentar lagi {prayer}",
     "dueTitle": "Waktunya {prayer}"
+  },
+  "pause": {
+    "blocked": "Dijeda untuk {prayer} sampai {time}. Tekan Sudah sholat untuk lanjut, atau ketik /shalat skip.",
+    "banner": "Prompt dijeda sampai {time} · pesan Anda disimpan",
+    "skipped": "Jeda untuk {prayer} dibuka.",
+    "notPaused": "Tidak ada yang sedang dijeda.",
+    "restored": "Pesan Anda kembali di kolom prompt: tekan Tab untuk memakainya.",
+    "command": "Jadwal sholat. /shalat skip membuka jeda adzan."
   }
 }

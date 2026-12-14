@@ -65,6 +65,8 @@ function world(on: On, options: { offline?: boolean; at?: string; survey?: boole
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('ui.notify', () => ({ value: { isSent: false, reason: 'disabled' } }))
   on('ui.toast', () => ({ value: undefined }))
+  on('command.register', (_, e) => ({ value: { command: e.name } }))
+  on('prompt.submit', (_, e) => ({ text: e.text }))
   if (options.survey) {
     // The engine's own drawing, under the plugin.
     on('ui.render', ($, e) => {
@@ -74,7 +76,14 @@ function world(on: On, options: { offline?: boolean; at?: string; survey?: boole
     })
   }
 
-  return { clock, calls }
+  const suggested: string[] = []
+  on('prompt.suggest', (_, e) => {
+    suggested.push(e.text)
+
+    return { isShown: true }
+  })
+
+  return { clock, calls, suggested }
 }
 
 const BAND = {
@@ -180,4 +189,64 @@ test('gives way to a survey', async ($, on) => {
   const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, hasSurvey: true } })
   expect(await ui.find({ type: 'Text', text: /Next|time/ })).toBeUndefined()
   await ui.unmount()
+})
+
+// The adzan pause, from 15:14 (Asr) for 15 minutes when switched on.
+const typed = (text: string) => ({ text, origin: { kind: 'composer' } as const, wait: false })
+const shalatSkip = {
+  command: 'shalat',
+  args: 'skip',
+  origin: { kind: 'composer' },
+  presentation: { isFullscreen: false, columns: 80 },
+} as const
+const fromPlugin = (text: string) => ({ text, origin: { kind: 'plugin', name: 'other' } as const, wait: false })
+
+test('off by default: prompts go through at adzan', async ($, on) => {
+  const { clock } = world(on, { at: '15:16' })
+  await start($, clock)
+  const r = await $.prompt.submit(typed('fix the bug'))
+  expect(r.drop).toBeUndefined()
+  expect(r.text).toBe('fix the bug')
+})
+
+test('switched on: a prompt at adzan is held, then given back after Done praying', { options: { pauseAtAdzan: true } }, async ($, on) => {
+  const { clock, suggested } = world(on, { at: '11:52' })
+  await start($, clock)
+  const ui = await $.ui.mount(BAND)
+  await ui.press({ key: 'done' }) // Dhuhr done
+  await clock.set(wib('15:16'))
+  await clock.advance(30_000)
+
+  const r = await $.prompt.submit(typed('fix the bug'))
+  expect(r.drop).toBe('Paused for Asr until 15:29. Press Done praying to continue, or type /shalat skip.')
+  expect((await ui.find({ type: 'Text', text: /paused until/ }))?.text).toBe(
+    'Prompts paused until 15:29 · your message will be kept',
+  )
+
+  await ui.press({ key: 'done' })
+  expect(suggested).toEqual(['fix the bug'])
+  expect((await $.prompt.submit(typed('fix the bug'))).text).toBe('fix the bug')
+  await ui.unmount()
+})
+
+test('switched on: the pause ends by itself, and gives the prompt back', { options: { pauseAtAdzan: true } }, async ($, on) => {
+  const { clock, suggested } = world(on, { at: '15:20' })
+  await start($, clock)
+  expect((await $.prompt.submit(typed('hello'))).drop).toBeDefined()
+  await clock.set(wib('15:29'))
+  await clock.advance(30_000)
+  expect(suggested).toEqual(['hello'])
+  expect((await $.prompt.submit(typed('hello'))).drop).toBeUndefined()
+})
+
+test('switched on: /shalat skip lifts it; prompts not from the person are never held', { options: { pauseAtAdzan: true } }, async ($, on) => {
+  const { clock } = world(on, { at: '15:20' })
+  await start($, clock)
+  expect((await $.prompt.submit(fromPlugin('from another plugin'))).drop).toBeUndefined()
+  expect((await $.prompt.submit(typed('mine'))).drop).toBeDefined()
+
+  const skipped = await $.command.run(shalatSkip)
+  expect(skipped.text).toBe('Pause lifted for Asr.')
+  expect((await $.prompt.submit(typed('mine'))).drop).toBeUndefined()
+  expect((await $.command.run(shalatSkip)).text).toBe('Nothing is paused right now.')
 })

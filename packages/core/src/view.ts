@@ -4,7 +4,7 @@
  * its own way, so the wording lives in one place.
  */
 
-import { alertState, type AlertPrefs, type AlertState } from './alerts.ts'
+import { alertState, pauseState, type AlertPrefs, type AlertState } from './alerts.ts'
 import { translator } from './i18n/index.ts'
 import { formatClock, formatDuration } from './time.ts'
 import type { PrayerName, Snapshot } from './types.ts'
@@ -102,4 +102,38 @@ export function buildView(
   if (alertPrayer) view.alertPrayer = alertPrayer
 
   return view
+}
+
+export type PauseView = {
+  prayer: PrayerName
+  /** When the pause ends by itself, HH:MM. */
+  until: string
+  /** The reason shown when a prompt is held. */
+  blocked: string
+  /** The line under the green due state. */
+  banner: string
+}
+
+/** The adzan pause in words, or null when prompts are not paused. */
+export function buildPause(
+  snapshot: Snapshot,
+  now: number,
+  lang: string | undefined,
+  prefs: AlertPrefs | undefined,
+  pauseMs: number,
+): PauseView | null {
+  const state = pauseState(snapshot.schedule, now, prefs, pauseMs)
+  if (!state.isPaused) return null
+  const tr = translator(lang)
+  const vars = {
+    prayer: tr.prayer(state.prayer.name),
+    time: formatClock(state.until, snapshot.schedule.utcOffsetMinutes),
+  }
+
+  return {
+    prayer: state.prayer.name,
+    until: vars.time,
+    blocked: tr.t('pause.blocked', vars),
+    banner: tr.t('pause.banner', vars),
+  }
 }
