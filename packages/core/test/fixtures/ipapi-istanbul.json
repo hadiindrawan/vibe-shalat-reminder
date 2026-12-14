@@ -1,0 +1,11 @@
+{
+  "ip": "198.51.100.23",
+  "city": "Istanbul",
+  "region": "Istanbul",
+  "country_name": "Turkey",
+  "country_code": "TR",
+  "latitude": 41.0082,
+  "longitude": 28.9784,
+  "timezone": "Europe/Istanbul",
+  "utc_offset": "+0300"
+}

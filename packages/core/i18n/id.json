@@ -1,0 +1,46 @@
+{
+  "language": "Bahasa Indonesia",
+  "prayers": {
+    "fajr": "Subuh",
+    "dhuhr": "Dzuhur",
+    "asr": "Ashar",
+    "maghrib": "Maghrib",
+    "isha": "Isya"
+  },
+  "units": {
+    "hours": "j",
+    "minutes": "m"
+  },
+  "band": {
+    "next": "Berikutnya: {prayer} {time} · {duration} lagi",
+    "collapsed": "{prayer} {time} · {duration} lagi",
+    "headsUp": "{prayer} {minutes} menit lagi, saat yang pas untuk menyudahi",
+    "due": "Waktunya {prayer} {time}",
+    "tomorrow": "besok",
+    "manual": "diatur manual",
+    "offline": "offline",
+    "loading": "Memuat jadwal sholat…",
+    "unavailable": "Jadwal sholat tidak tersedia: {reason}"
+  },
+  "buttons": {
+    "collapse": "Ciutkan",
+    "expand": "Bentangkan",
+    "changeCity": "Ganti kota",
+    "useMyLocation": "Pakai lokasi saya",
+    "cancel": "Batal",
+    "set": "Simpan",
+    "done": "Sudah sholat",
+    "remind": "Ingatkan 10 menit lagi",
+    "retry": "Coba lagi"
+  },
+  "city": {
+    "placeholder": "Kota (Bandung) atau Kota, Negara (Istanbul, Turki)",
+    "looking": "Mencari {city}…",
+    "set": "Jadwal sholat sekarang untuk {city}",
+    "cleared": "Kembali mendeteksi kota otomatis"
+  },
+  "notify": {
+    "headsUpTitle": "Sebentar lagi {prayer}",
+    "dueTitle": "Waktunya {prayer}"
+  }
+}

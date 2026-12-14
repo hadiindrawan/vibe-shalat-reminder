@@ -1,0 +1,40 @@
+{
+  "name": "vibe-shalat-reminder",
+  "version": "0.1.0",
+  "description": "A band above the prompt that reminds you of the five daily prayers: next prayer, today's times and gentle alerts.",
+  "author": {
+    "name": "Hadi Indrawan",
+    "url": "https://github.com/hadiindrawan"
+  },
+  "homepage": "https://github.com/hadiindrawan/vibe-shalat-reminder",
+  "repository": "https://github.com/hadiindrawan/vibe-shalat-reminder",
+  "license": "MIT",
+  "keywords": [
+    "prayer",
+    "shalat",
+    "salah",
+    "islam",
+    "reminder",
+    "band"
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "language": {
+      "type": "string",
+      "title": "Language",
+      "description": "Labels in the band: en (Fajr, Dhuhr, Asr, Maghrib, Isha) or id (Subuh, Dzuhur, Ashar, Maghrib, Isya)",
+      "default": "en",
+      "options": [
+        "en",
+        "id"
+      ]
+    },
+    "notify": {
+      "type": "boolean",
+      "title": "System notifications",
+      "description": "Also send a native notification at the heads-up and at prayer time",
+      "default": false
+    }
+  },
+  "icon": "./.claude-plugin/icon.png"
+}

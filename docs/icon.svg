@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f3d2e"/>
+  <!-- crescent -->
+  <circle cx="226" cy="214" r="118" fill="#f5d77a"/>
+  <circle cx="276" cy="184" r="104" fill="#0f3d2e"/>
+  <!-- star -->
+  <path d="M352 150 l11 26 28 2 -21 18 7 27 -25 -15 -25 15 7 -27 -21 -18 28 -2z" fill="#f5d77a"/>
+  <!-- band: the five times -->
+  <rect x="88" y="372" width="336" height="44" rx="22" fill="#164e3b"/>
+  <circle cx="132" cy="394" r="9" fill="#5fae8c"/>
+  <circle cx="194" cy="394" r="9" fill="#5fae8c"/>
+  <circle cx="256" cy="394" r="14" fill="#f5d77a"/>
+  <circle cx="318" cy="394" r="9" fill="#5fae8c"/>
+  <circle cx="380" cy="394" r="9" fill="#5fae8c"/>
+</svg>

@@ -1,0 +1,22 @@
+{
+  "status": true,
+  "message": "success",
+  "data": {
+    "id": "58a2fc6ed39fd083f55d4182bf88826d",
+    "kabko": "KOTA JAKARTA",
+    "prov": "DKI JAKARTA",
+    "jadwal": {
+      "2026-12-14": {
+        "tanggal": "Senin, 14/12/2026",
+        "imsak": "03:55",
+        "subuh": "04:05",
+        "terbit": "05:24",
+        "dhuha": "05:52",
+        "dzuhur": "11:52",
+        "ashar": "15:14",
+        "maghrib": "18:07",
+        "isya": "19:22"
+      }
+    }
+  }
+}

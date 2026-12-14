@@ -1,0 +1,15 @@
+{
+  "name": "vibe-shalat-reminder",
+  "description": "Prayer-time reminders for Claude Code",
+  "owner": {
+    "name": "Hadi Indrawan",
+    "url": "https://github.com/hadiindrawan"
+  },
+  "plugins": [
+    {
+      "name": "vibe-shalat-reminder",
+      "source": "./",
+      "description": "A band above the prompt that reminds you of the five daily prayers."
+    }
+  ]
+}

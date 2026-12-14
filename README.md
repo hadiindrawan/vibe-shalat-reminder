@@ -1,0 +1,163 @@
+# vibe-shalat-reminder
+
+A Claude Code mod that keeps the five daily prayers in view while you work. A
+small band above the prompt shows the next prayer and a countdown, today's
+five times, a quiet heads-up 10 minutes before, and a green reminder when the
+time comes.
+
+![The band above the Claude Code prompt: next prayer, today's five times, and the collapsed, heads-up and prayer-time states](docs/screenshot.png)
+
+<sub>Mockup of the band in a terminal. Exact colours follow your Claude Code theme.</sub>
+
+## What it does
+
+- **Normal:** `Next: Asr 15:14 · in 2h 59m` with your city on the right, a
+  row with today's Fajr, Dhuhr, Asr, Maghrib and Isha (the next one
+  highlighted), and **Collapse** and **Change city** buttons.
+- **Collapsed:** one line, `Asr 15:14 · in 2h 59m`. The mod remembers this
+  between sessions.
+- **10 minutes before:** a quiet heads-up, *"Asr in 10 min, a good point to
+  wrap up"*, in the band and once as a toast.
+- **At the time:** a green *"It's time for Asr 15:14"* with **Done praying**
+  and **Remind in 10 min**. It goes away by itself after an hour, or when the
+  next prayer's heads-up starts.
+- **Prayer times:**
+  - In Indonesia, the Kemenag schedule from [MyQuran](https://api.myquran.com).
+  - Everywhere else, [AlAdhan](https://aladhan.com/prayer-times-api) using the
+    Kemenag calculation method (method 20).
+  - Times are fetched once a day and cached, so the band keeps working offline
+    (it then shows *offline*).
+- **Location:** your city is detected by IP once a day. **Change city** sets it
+  by hand, and a city you set stays until you press **Use my location**.
+
+## Install
+
+In Claude Code, type:
+
+```
+/plugin install vibe-shalat-reminder --marketplace hadiindrawan/vibe-shalat-reminder
+```
+
+Answer `y` to add the marketplace, then pick a scope (user scope keeps it on
+in every project). The band appears right away.
+
+Other marketplaces can list the mod by pointing at this repository: it holds
+its own `.claude-plugin/marketplace.json`.
+
+## Configuration
+
+Run `/config` and find **vibe-shalat-reminder**:
+
+| Option | Values | Default | What it does |
+| --- | --- | --- | --- |
+| `language` | `en`, `id` | `en` | `en` labels: Fajr, Dhuhr, Asr, Maghrib, Isha. `id` labels: Subuh, Dzuhur, Ashar, Maghrib, Isya. |
+| `notify` | `true`, `false` | `false` | Also sends a system notification for the heads-up and at prayer time. |
+
+### Setting your city
+
+Click **Change city** in the band (or focus the band with `ctrl+x tab`) and
+type one of:
+
+- an Indonesian city: `Bandung`, `Kota Bogor`, `Kab. Bandung`
+- a city elsewhere, with its country: `Istanbul, Turkey`, `London, UK`
+
+**Use my location** goes back to IP detection.
+
+## The `shalat` CLI
+
+The core also works without Claude Code:
+
+```sh
+npm install
+npm run build
+node packages/core/dist/node/cli.js next          # Next: Asr 15:14 · in 2h 59m
+node packages/core/dist/node/cli.js next --json   # the same, as JSON
+node packages/core/dist/node/cli.js today --lang id
+node packages/core/dist/node/cli.js city "Istanbul, Turkey"
+node packages/core/dist/node/cli.js city --clear
+```
+
+On Node 22.18 or newer you can skip the build and run the source:
+`npm run shalat -- next`.
+
+The CLI caches to `~/.cache/vibe-shalat-reminder/cache.json`. Set
+`SHALAT_CACHE_DIR` to change the folder, and `SHALAT_LANG` to change the
+default language.
+
+## Architecture
+
+```
+packages/core/          ← everything that isn't UI; no Claude Code dependency
+  src/time.ts             time math (absolute instants + UTC offset, no tz database)
+  src/providers/          MyQuran v3 and AlAdhan clients
+  src/location.ts         IP lookup (ipwho.is, fallback ipapi.co), city input
+  src/service.ts          daily cache, offline fallback, manual city override
+  src/alerts.ts           normal / heads-up / due, done and snooze
+  src/view.ts             the band's text, for any adapter
+  src/i18n/               labels; one JSON file per language in packages/core/i18n/
+  src/node/               the CLI and its file cache (Node only)
+hooks/register.tsx      ← the Claude Code adapter: reads the core, draws the band
+types/index.d.ts          the adapter's state contract
+```
+
+The core never touches the network, disk or clock directly. Each host passes
+in a `fetch`, a key/value `storage` and a `now()`:
+
+- The CLI passes Node's `fetch` and a JSON file.
+- The Claude Code band passes `$.http.fetch` and `$.store`.
+
+An adapter for another tool (Codex, Cursor, OpenCode, …) does the same and
+draws `buildView(...)` in its own UI, without changing the core.
+
+## Adding a language
+
+Each language is one file in `packages/core/i18n/`:
+
+1. Copy `packages/core/i18n/en.json` to `packages/core/i18n/<code>.json` (for
+   example `ms.json` or `ar.json`) and translate the values. Keep the keys and
+   the `{placeholders}` as they are.
+2. Run `npm run i18n`. This regenerates `packages/core/src/i18n/bundle.ts`.
+   Claude Code mods can import `.ts` files but not `.json`, so the bundle is
+   generated and committed.
+3. Add your code to `options` under `language` in `.claude-plugin/plugin.json`
+   so it shows in `/config`.
+4. Run `npm test`. It checks that your file has exactly the English keys and
+   that the bundle is up to date.
+
+A key missing from a language falls back to English.
+
+## Development
+
+```sh
+npm install
+npm test             # core: time math, city lookup, cache, alerts, i18n, CLI (APIs mocked)
+npm run test:plugin  # the band, run by Claude Code's own test host
+npm run typecheck
+npm run validate     # claude plugin validate .
+claude --plugin-dir .   # try the band from this checkout
+```
+
+The tests never call the real APIs. The fixtures in `packages/core/test/fixtures/`
+follow the documented response formats.
+
+## Privacy
+
+- To detect your city, the mod sends your public IP to `ipwho.is` (or
+  `ipapi.co` as a fallback), once a day.
+- Your city or coordinates go to MyQuran or AlAdhan to get the times.
+- Nothing else leaves your machine. The cache stays on your machine, in Claude
+  Code's plugin store or the CLI's cache file.
+
+## Credits
+
+- **[MyQuran](https://api.myquran.com)** provides the Kemenag RI prayer
+  schedule for every kabupaten/kota in Indonesia. Thank you for the free API.
+- **[AlAdhan](https://aladhan.com)**, part of
+  [Islamic Network](https://islamic.network), provides prayer times worldwide.
+  Thank you for the free API.
+- **[ipwho.is](https://ipwho.is)** and **[ipapi.co](https://ipapi.co)** provide
+  free IP location lookup.
+
+## License
+
+[MIT](LICENSE) © Hadi Indrawan

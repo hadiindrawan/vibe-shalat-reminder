@@ -1,0 +1,22 @@
+{
+  "status": true,
+  "message": "success",
+  "data": {
+    "id": "9f8e7d6c5b4a39281706f5e4d3c2b1a0",
+    "kabko": "KOTA BANDUNG",
+    "prov": "JAWA BARAT",
+    "jadwal": {
+      "2026-12-14": {
+        "tanggal": "Senin, 14/12/2026",
+        "imsak": "03:51",
+        "subuh": "04:01",
+        "terbit": "05:19",
+        "dhuha": "05:47",
+        "dzuhur": "11:50",
+        "ashar": "15:14",
+        "maghrib": "18:03",
+        "isya": "19:18"
+      }
+    }
+  }
+}

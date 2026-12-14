@@ -1,0 +1,23 @@
+{
+  "name": "vibe-shalat-reminder-repo",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/core"
+  ],
+  "scripts": {
+    "i18n": "node scripts/build-i18n.mjs",
+    "test": "npm run i18n -- --check && vitest run",
+    "test:plugin": "claude plugin test .",
+    "typecheck": "tsc -p packages/core && tsc -p .",
+    "build": "npm run build -w @vibe-shalat/core",
+    "shalat": "node packages/core/src/node/cli.ts",
+    "validate": "claude plugin validate ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

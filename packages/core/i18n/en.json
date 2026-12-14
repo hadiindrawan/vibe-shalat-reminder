@@ -1,0 +1,46 @@
+{
+  "language": "English",
+  "prayers": {
+    "fajr": "Fajr",
+    "dhuhr": "Dhuhr",
+    "asr": "Asr",
+    "maghrib": "Maghrib",
+    "isha": "Isha"
+  },
+  "units": {
+    "hours": "h",
+    "minutes": "m"
+  },
+  "band": {
+    "next": "Next: {prayer} {time} · in {duration}",
+    "collapsed": "{prayer} {time} · in {duration}",
+    "headsUp": "{prayer} in {minutes} min, a good point to wrap up",
+    "due": "It's time for {prayer} {time}",
+    "tomorrow": "tomorrow",
+    "manual": "set by hand",
+    "offline": "offline",
+    "loading": "Loading prayer times…",
+    "unavailable": "Prayer times unavailable: {reason}"
+  },
+  "buttons": {
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "changeCity": "Change city",
+    "useMyLocation": "Use my location",
+    "cancel": "Cancel",
+    "set": "Set",
+    "done": "Done praying",
+    "remind": "Remind in 10 min",
+    "retry": "Retry"
+  },
+  "city": {
+    "placeholder": "City (Bandung) or City, Country (Istanbul, Turkey)",
+    "looking": "Looking up {city}…",
+    "set": "Prayer times now for {city}",
+    "cleared": "Back to detecting your city"
+  },
+  "notify": {
+    "headsUpTitle": "{prayer} soon",
+    "dueTitle": "Time for {prayer}"
+  }
+}
