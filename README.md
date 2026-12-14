@@ -11,7 +11,7 @@ time comes.
 
 **In the Claude Desktop app (Code tab)**
 
-![Demo in the Claude Desktop app: the same band above the prompt box in the Code tab, cycling through the normal, collapsed, heads-up and prayer-time states](docs/demo-desktop.gif)
+![Demo in the Claude Desktop app: the same band in the Code tab, in the card above the prompt box, cycling through the normal, collapsed, heads-up and prayer-time states](docs/demo-desktop.gif)
 
 <sub>Mockups of the band, cycling through normal (12:15), collapsed, the heads-up (15:04) and prayer time (15:14, with the optional adzan pause on). The band's text is what the mod draws; the surrounding app is drawn for the demo, and exact colours follow your theme.</sub>
 

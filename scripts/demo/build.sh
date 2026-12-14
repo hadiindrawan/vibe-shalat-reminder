@@ -12,7 +12,7 @@ cd "$work"
 python3 gen.py
 python3 gen_desktop.py
 node shot.cjs normal collapsed headsup due
-W=1100 H=660 node shot.cjs desktop-normal desktop-collapsed desktop-headsup desktop-due
+W=1200 H=700 node shot.cjs desktop-normal desktop-collapsed desktop-headsup desktop-due
 gif() {
   ffmpeg -loglevel error -y -f concat -safe 0 -i "$1" -fps_mode vfr \
     -vf "scale=1200:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none" \
