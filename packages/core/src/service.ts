@@ -13,9 +13,9 @@ import {
 } from './providers/myquran.ts'
 import { fetchAlAdhan, NotFound } from './providers/aladhan.ts'
 import { detectByIp, isIndonesia, parseCityInput } from './location.ts'
-import { daysBetween, localDate, shiftSchedule } from './time.ts'
+import { assertPlausible, daysBetween, localDate, MAX_OFFSET_MINUTES, shiftSchedule } from './time.ts'
 import { isObject } from './json.ts'
-import type { Deps, Fetcher, Location, Schedule, Snapshot } from './types.ts'
+import { PRAYERS, type Deps, type Fetcher, type Location, type Schedule, type Snapshot } from './types.ts'
 
 export const KEYS = {
   ipLocation: 'ipLocation',
@@ -38,6 +38,17 @@ export function locationKey(location: Location): string {
 
 /** Today's schedule for a location, from MyQuran in Indonesia and AlAdhan elsewhere. */
 export async function fetchSchedule(
+  fetch: Fetcher,
+  location: Location,
+  now: number,
+): Promise<{ schedule: Schedule; location: Location }> {
+  const fetched = await fetchFromProvider(fetch, location, now)
+  assertPlausible(fetched.schedule, now)
+
+  return fetched
+}
+
+async function fetchFromProvider(
   fetch: Fetcher,
   location: Location,
   now: number,
@@ -76,14 +87,37 @@ function asCachedIp(value: unknown): CachedIp | null {
     : null
 }
 
+/** A cached schedule, checked field by field: a damaged or edited cache is ignored, not trusted. */
+export function isSchedule(value: unknown): value is Schedule {
+  if (!isObject(value) || !Array.isArray(value.prayers) || value.prayers.length !== 5) return false
+  const isPrayer = (p: unknown) =>
+    isObject(p) && typeof p.name === 'string' && typeof p.at === 'number' && Number.isFinite(p.at)
+
+  return (
+    typeof value.date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value.date) &&
+    typeof value.utcOffsetMinutes === 'number' &&
+    Math.abs(value.utcOffsetMinutes) <= MAX_OFFSET_MINUTES &&
+    (value.provider === 'myquran' || value.provider === 'aladhan') &&
+    typeof value.place === 'string' &&
+    value.prayers.every(isPrayer) &&
+    value.prayers.map(p => (p as { name: string }).name).join() === PRAYERS.join()
+  )
+}
+
 function asCachedSchedule(value: unknown): CachedSchedule | null {
-  return isObject(value) && isObject(value.schedule) && typeof value.key === 'string'
+  return isObject(value) && isSchedule(value.schedule) && typeof value.key === 'string'
     ? (value as CachedSchedule)
     : null
 }
 
 function asLocation(value: unknown): Location | null {
-  return isObject(value) && typeof value.city === 'string' ? (value as Location) : null
+  if (!isObject(value) || typeof value.city !== 'string' || typeof value.country !== 'string') return null
+  if (value.source !== 'ip' && value.source !== 'manual') return null
+  const loc = value as Location
+  const isNum = (n: unknown) => n === undefined || (typeof n === 'number' && Number.isFinite(n))
+
+  return isNum(loc.latitude) && isNum(loc.longitude) && isNum(loc.utcOffsetMinutes) ? loc : null
 }
 
 /** The manual city, if one is set. */

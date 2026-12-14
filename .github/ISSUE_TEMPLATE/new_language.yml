@@ -1,0 +1,36 @@
+name: New language
+description: Add or improve a translation of the band.
+labels: [i18n]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Each language is one file, `packages/core/i18n/<code>.json`. See **Adding a language** in [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md). You're welcome to open the pull request straight away instead of this issue.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: Bahasa Melayu
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Language code
+      description: ISO 639-1 where there is one.
+      placeholder: ms
+    validations:
+      required: true
+  - type: textarea
+    id: prayers
+    attributes:
+      label: Prayer names
+      description: The names people use for the five prayers in this language.
+      placeholder: |
+        Subuh, Zohor, Asar, Maghrib, Isyak
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contributing
+      options:
+        - label: I'll open a pull request with the translation.

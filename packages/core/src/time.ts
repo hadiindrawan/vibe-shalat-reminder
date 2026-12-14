@@ -9,6 +9,9 @@ export const MINUTE = 60_000
 export const HOUR = 60 * MINUTE
 export const DAY = 24 * HOUR
 
+/** UTC offsets in use run from -12:00 to +14:00. */
+export const MAX_OFFSET_MINUTES = 14 * 60
+
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** The calendar date at `at` in a zone `offsetMinutes` from UTC: YYYY-MM-DD. */
@@ -132,4 +135,19 @@ export function shiftSchedule(schedule: Schedule, days: number): Schedule {
   const date = localDate(prayers[0]?.at ?? 0, schedule.utcOffsetMinutes)
 
   return { ...schedule, date, prayers }
+}
+
+/**
+ * Throws unless a fetched schedule is plausible: five finite times in order,
+ * within two days of `now`, and an offset that exists. Guards against a broken
+ * or hostile API answer.
+ */
+export function assertPlausible(schedule: Schedule, now: number): void {
+  const ats = schedule.prayers.map(p => p.at)
+  const isOrdered = ats.every((at, i) => i === 0 || at > (ats[i - 1] as number))
+  const isNear = ats.every(at => Number.isFinite(at) && Math.abs(at - now) < 2 * DAY)
+  const isOffset = Math.abs(schedule.utcOffsetMinutes) <= MAX_OFFSET_MINUTES
+  if (ats.length !== 5 || !isOrdered || !isNear || !isOffset) {
+    throw new Error(`${schedule.provider} answered implausible prayer times`)
+  }
 }

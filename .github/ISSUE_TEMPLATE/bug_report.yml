@@ -1,0 +1,60 @@
+name: Bug report
+description: Something in the band, the times or the CLI isn't right.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please **don't paste your IP address, exact coordinates or other personal data**: a city name is enough.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Set the city to ...
+        2. Wait for ...
+        3. See ...
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Claude Code in a terminal
+        - Claude Desktop app
+        - VS Code
+        - The shalat CLI
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      description: From `/plugin` or `.claude-plugin/plugin.json`.
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: input
+    id: city
+    attributes:
+      label: City and country (optional)
+      description: Only if the prayer times are wrong. The city is enough.
+      placeholder: Bandung, Indonesia
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language setting
+      options: [en, id, other]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error text or logs
+      description: Remove anything personal before pasting.
+      render: text

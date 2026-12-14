@@ -11,7 +11,7 @@
  * absolute without a time-zone database.
  */
 
-import { isObject, parseJson, str } from '../json.ts'
+import { cleanText, isObject, parseJson, safeStr, str } from '../json.ts'
 import { isoOffsetMinutes } from '../time.ts'
 import type { Fetcher, Prayer, PrayerName, Schedule } from '../types.ts'
 
@@ -57,7 +57,7 @@ export function aladhanPath(query: AlAdhanQuery, now: number): string {
 export function parseAlAdhan(text: string, place: string): Schedule {
   const body = parseJson(text, 'AlAdhan')
   if (!isObject(body) || !isObject(body.data) || !isObject(body.data.timings)) {
-    const message = isObject(body) ? str(body.data) ?? str(body.status) : undefined
+    const message = isObject(body) ? safeStr(body.data) ?? safeStr(body.status) : undefined
     throw new Error(`AlAdhan answered without prayer times${message ? `: ${message}` : ''}`)
   }
   const timings = body.data.timings
@@ -77,7 +77,7 @@ export function parseAlAdhan(text: string, place: string): Schedule {
     utcOffsetMinutes: isoOffsetMinutes(fajrIso),
     prayers,
     provider: 'aladhan',
-    place,
+    place: cleanText(place),
   }
 }
 

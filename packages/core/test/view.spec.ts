@@ -80,6 +80,16 @@ describe('languages', () => {
     expect(keys).toEqual(en)
   })
 
+  test.each(files)('%s holds no control or invisible characters', file => {
+    const text = readFileSync(join(dir, file), 'utf8')
+    const bad = [...text].filter(ch => {
+      const c = ch.codePointAt(0) as number
+      const isAllowedWhitespace = ch === '\n' || ch === ' ' || ch === '\r'
+      return (c < 0x20 && !isAllowedWhitespace) || (c >= 0x7f && c <= 0x9f) || (c >= 0x200b && c <= 0x200f) || (c >= 0x202a && c <= 0x202e) || (c >= 0x2060 && c <= 0x2069) || c === 0xfeff
+    })
+    expect(bad).toEqual([])
+  })
+
   test('an unknown language falls back to English', () => {
     expect(translator('xx').prayer('asr')).toBe('Asr')
     expect(translator('xx').lang).toBe('en')
