@@ -5,9 +5,9 @@ small band above the prompt shows the next prayer and a countdown, today's
 five times, a quiet heads-up 10 minutes before, and a green reminder when the
 time comes.
 
-![The band above the Claude Code prompt: next prayer, today's five times, and the collapsed, heads-up and prayer-time states](docs/screenshot.png)
+![Demo: the band above the Claude Code prompt, cycling through the normal state (Next: Asr 15:14 · in 2h 59m with today's five times), collapsed, the 10-minute heads-up, and the green "It's time for Asr" state with Done praying and Remind in 10 min](docs/demo.gif)
 
-<sub>Mockup of the band in a terminal. Exact colours follow your Claude Code theme.</sub>
+<sub>Mockup of the band in a Claude Code terminal, cycling through normal (12:15), collapsed, the heads-up (15:04) and prayer time (15:14, with the optional adzan pause on). Exact colours follow your Claude Code theme.</sub>
 
 ## What it does
 
@@ -157,6 +157,7 @@ npm test             # core: time math, city lookup, cache, alerts, i18n, CLI (A
 npm run test:plugin  # the band, run by Claude Code's own test host
 npm run typecheck
 npm run validate     # claude plugin validate .
+scripts/demo/build.sh   # rebuild docs/demo.gif (needs ffmpeg and Playwright)
 claude --plugin-dir .   # try the band from this checkout
 ```
 

@@ -1,0 +1,9 @@
+file 'normal.png'
+duration 3.2
+file 'collapsed.png'
+duration 2.2
+file 'headsup.png'
+duration 3.2
+file 'due.png'
+duration 3.8
+file 'due.png'
