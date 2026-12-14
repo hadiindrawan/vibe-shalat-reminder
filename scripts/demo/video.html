@@ -1,0 +1,137 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono&display=block">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:transparent;font-family:Inter,system-ui,sans-serif;font-size:13.5px;line-height:20px;color:#e5e5e5;-webkit-font-smoothing:antialiased}
+svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.win{width:1200px;height:700px;background:#1c1c1c;border-radius:12px;overflow:hidden;display:flex;box-shadow:0 0 0 1px #333}
+.side{width:220px;background:#191919;border-right:1px solid #2b2b2b;display:flex;flex-direction:column}
+.lights{height:40px;display:flex;align-items:center;padding:0 14px;gap:8px}
+.dot{width:12px;height:12px;border-radius:50%}
+.nav{padding:4px 8px 10px}
+.nav div{display:flex;align-items:center;gap:10px;padding:5px 8px;color:#d4d4d4}
+.beta{font-size:10.5px;color:#a3a3a3;border:1px solid #3a3a3a;border-radius:4px;padding:0 5px;line-height:15px}
+.grp{font-size:11.5px;color:#a3a3a3;padding:12px 16px 4px}
+.s{padding:5px 16px;color:#d4d4d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s.on{background:#2a2a2a;margin:0 6px;padding:5px 10px;border-radius:6px;border-left:2px solid #e5e5e5;color:#fafafa}
+.me{margin-top:auto;padding:12px 14px;border-top:1px solid #2b2b2b;display:flex;align-items:center;gap:8px;color:#d4d4d4}
+.av{width:20px;height:20px;border-radius:50%;background:#3b82f6;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+.center{flex:1;display:flex;flex-direction:column;position:relative;min-width:0}
+.top{height:40px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid #2b2b2b;color:#e5e5e5;gap:8px}
+.top .clock{margin-left:auto;color:#8a8a8a;font-size:12px}
+.col{width:620px;margin:0 auto;flex:1;display:flex;flex-direction:column;min-height:0}
+.conv{flex:1;padding-top:18px;overflow:hidden}
+.p{margin-bottom:12px}
+.you{background:#2a2a2a;border-radius:10px;padding:8px 12px;margin-bottom:14px;color:#fafafa;display:inline-block}
+.act{color:#a3a3a3;margin-bottom:8px;display:flex;gap:6px;align-items:center}
+.add{color:#4ade80}.del{color:#f87171}
+.code{background:#141414;border:1px solid #2b2b2b;border-radius:8px;padding:8px 12px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:17px;color:#bdbdbd;margin-bottom:12px}
+.code .c{color:#8a8a8a}
+code{font-family:'JetBrains Mono',monospace;font-size:12px;background:#2a2a2a;border-radius:4px;padding:0 4px}
+.band{border:1px solid #2f2f2f;background:#1f1f1f;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}
+.line.left{justify-content:flex-start}
+.head{font-weight:600;color:#fafafa}
+.muted{color:#a3a3a3}
+.times{display:flex;gap:16px;margin:3px 0 7px;color:#a3a3a3;font-size:13px;font-variant-numeric:tabular-nums}
+.times .next{color:#e8835f;font-weight:600}
+.btns{display:flex;gap:8px}
+.btn{font-size:12.5px;line-height:18px;padding:3px 10px;border-radius:6px;border:1px solid #3a3a3a;background:#262626;color:#e5e5e5}
+.btn.primary{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:600}
+.btn.link{background:none;border:none;color:#a3a3a3;text-decoration:underline;text-underline-offset:3px;padding:0 2px}
+.italic{font-style:italic;font-size:12.5px;margin-top:3px}
+.warn{color:#eab308;font-style:italic;font-size:12.5px;margin:-1px 0 7px}
+.due{color:#4ade80;font-weight:600}
+.status{display:flex;align-items:center;gap:16px;background:#232323;border-radius:10px 10px 0 0;padding:7px 14px;font-size:12.5px;color:#d4d4d4;margin:0 0 -1px}
+.status .g{width:8px;height:8px;border-radius:50%;background:#60a5fa;display:inline-block;margin-right:6px}
+.status .r{margin-left:auto;display:flex;gap:22px}
+.input{border:1px solid #3a3a3a;border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;color:#8a8a8a;background:#1c1c1c}
+.input .mic{margin-left:auto;color:#d4d4d4}
+.model{display:flex;justify-content:flex-end;gap:14px;font-size:12px;color:#d4d4d4;padding:8px 4px 14px}
+.right{width:230px;border-left:1px solid #2b2b2b;background:#191919;padding:14px 14px;font-size:12.5px}
+.h{color:#d4d4d4;margin:4px 0 8px}
+.kv{display:flex;align-items:center;gap:8px;color:#d4d4d4;padding:4px 0;white-space:nowrap;overflow:hidden}
+.kv .x{margin-left:auto;color:#a3a3a3}
+.bar{height:4px;border-radius:2px;background:#333;margin:6px 0 10px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.toast{position:absolute;right:24px;top:52px;background:#262626;border:1px solid #3a3a3a;border-radius:10px;padding:8px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:13px}
+.toast small{display:block;color:#a3a3a3;font-size:11px;line-height:15px}
+
+html,body{width:1600px;height:900px;overflow:hidden}
+body{background:radial-gradient(1200px 700px at 50% 20%,#123b2d 0%,#0c1512 60%,#090c0b 100%)}
+.stage{position:absolute;left:50px;top:14px;transform:scale(1.25);transform-origin:top left}
+.win{height:620px}
+.win{box-shadow:0 0 0 1px #333,0 30px 80px rgba(0,0,0,.55)}
+.cap{position:absolute;left:0;right:0;top:803px;text-align:center;font-size:31px;line-height:38px;font-weight:600;color:#f5f5f4;letter-spacing:-.01em;opacity:0}
+.cap small{display:block;font-size:19px;line-height:26px;font-weight:400;color:#a8b5ae;margin-top:4px}
+.notice{font-size:12.5px;color:#fbbf24;background:#2a2413;border:1px solid #4a3d17;border-radius:8px;padding:6px 12px;margin-bottom:8px;display:none}
+.input .txt{color:#fafafa}
+.input .sug{color:#6b6b6b}
+.tabk{font-size:11px;border:1px solid #4a4a4a;border-radius:4px;padding:0 5px;color:#a3a3a3;margin-left:8px}
+.caret{display:inline-block;width:1.5px;height:16px;background:#fafafa;vertical-align:-3px;margin-left:1px}
+.skip{position:absolute;inset:0;background:rgba(9,12,11,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;color:#f5f5f4;font-size:40px;font-weight:600;border-radius:12px}
+.skip small{font-size:20px;color:#a8b5ae;font-weight:400;margin-top:8px}
+.cursor{position:absolute;width:22px;height:22px;opacity:0;z-index:5}
+.end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;background:radial-gradient(1200px 700px at 50% 40%,#123b2d 0%,#0a110e 70%)}
+.end svg{width:150px;height:150px;stroke:none}
+.end h1{font-size:56px;line-height:66px;color:#fafaf9;margin-top:26px;letter-spacing:-.02em}
+.end p{font-size:24px;line-height:32px;color:#a8b5ae;margin-top:8px}
+.end code{display:inline-block;margin-top:30px;font-size:20px;line-height:28px;background:#13201b;border:1px solid #24443a;color:#e7f5ee;padding:12px 20px;border-radius:10px}
+.end .tag{margin-top:18px;font-size:18px;line-height:26px;color:#6f857b}
+.pressed{transform:scale(.94);filter:brightness(1.15)}
+.btn{display:inline-block;transition:none}
+</style></head><body>
+<div class="stage" id="stage"><div class="win" style="position:relative">
+<div class="side"><div class="lights"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span></div>
+<div class="nav"><div><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>New</div><div><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13 13"/></svg>Search</div><div><svg viewBox="0 0 16 16"><rect x="3" y="3.5" width="10" height="9" rx="1.5"/><path d="M3 6.5h10"/></svg>Projects <span class="beta">Beta</span></div><div><svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="2"/><path d="M6 8h4"/></svg>Artifacts</div><div><svg viewBox="0 0 16 16"><path d="M6 3v3M10 3v3M4.5 6h7v2.5a3.5 3.5 0 0 1-7 0zM8 12v2"/></svg>Plugins</div><div><svg viewBox="0 0 16 16"><path d="M4 8h.01M8 8h.01M12 8h.01" stroke-width="2.2"/></svg>More</div></div>
+<div class="grp">shop ⌄</div><div class="s on">Order retry backoff</div><div class="s">Fix checkout tax rounding</div>
+<div class="grp">api ⌄</div><div class="s">Upgrade to Node 22</div><div class="s">Rate limit dashboard</div>
+<div class="grp">No folder ⌄</div><div class="s">Weekend trip packing list</div>
+<div class="me"><span class="av">Y</span>You · Pro</div></div>
+<div class="center"><div class="top">Order retry backoff <span class="muted">···</span><span class="clock" id="clock">15:03</span></div>
+<div class="col"><div class="conv">
+<div class="you">add exponential backoff to the order retry</div>
+<div class="p">I'll add backoff to the retry loop in the orders client, then run its tests.</div>
+<div class="act">Edited orders.ts, ran a command <span class="add">+12</span><span class="del">−3</span> ⌄</div>
+<div class="code"><span class="c">$</span> npm test -- orders<br>✓ 14 tests passed (1.2s)</div>
+<div class="p">Retries now back off exponentially (250 ms, 500 ms, 1 s…), capped at 5 attempts, with jitter so clients don't retry in lockstep. All 14 order tests pass.</div>
+</div>
+<div class="notice" id="notice">Paused for Asr until 15:29. Press Done praying to continue, or type /shalat skip.</div>
+<div class="band" id="band"></div>
+<div class="status"><span><span class="g"></span>auto</span><span>$0.42</span><span>3m 12s</span><span class="r"><span>Review</span><span>Details</span></span></div>
+<div class="input" id="input"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span id="field"></span><span class="mic"><svg viewBox="0 0 16 16"><rect x="6" y="2.5" width="4" height="7" rx="2"/><path d="M4 8a4 4 0 0 0 8 0M8 12v1.5"/></svg></span></div>
+<div class="model"><span>Opus 5.5</span><span>Medium</span><span>Auto</span></div></div>
+<div class="toast" id="toast" style="opacity:0"><small>vibe-shalat-reminder</small><span id="toastText"></span></div></div>
+<div class="right"><div class="h">Environment</div>
+<div class="kv"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="7.5" rx="1"/><path d="M6 13.5h4"/></svg>This computer</div><div class="kv"><svg viewBox="0 0 16 16"><path d="M2.5 5a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/></svg>shop · ~/projects/shop</div><div class="kv"><svg viewBox="0 0 16 16"><circle cx="5" cy="4" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="11" cy="6" r="1.5"/><path d="M5 5.5v5M11 7.5c0 2-6 1.5-6 3"/></svg>main</div>
+<div class="h" style="margin-top:16px">Context</div>
+<div class="kv">38% used<span class="x">152K / 400K</span></div>
+<div class="bar"><i style="width:26%;background:#3b82f6"></i><i style="width:5%;background:#f97316"></i><i style="width:4%;background:#14b8a6"></i><i style="width:3%;background:#eab308"></i></div>
+<div class="h" style="margin-top:16px">Plugins</div>
+<div class="kv"><svg viewBox="0 0 16 16"><path d="M6 3v3M10 3v3M4.5 6h7v2.5a3.5 3.5 0 0 1-7 0zM8 12v2"/></svg>vibe-shalat-reminder<span class="x">on</span></div>
+<div class="h" style="margin-top:16px">Outputs</div>
+<div class="kv"><svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>src/api/orders.ts</div><div class="kv"><svg viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg>test/orders.test.ts</div></div>
+<div class="skip" id="skip">10 minutes later<small>after praying Asr</small></div>
+</div>
+<svg class="cursor" id="cursor" viewBox="0 0 24 24" style="stroke:none"><path d="M4 2l14 9-6.2 1.3L15 20l-2.6 1.2-3.3-7.6L4 18z" fill="#fff" stroke="#111" stroke-width="1.2"/></svg>
+</div>
+<div class="cap" id="cap"></div>
+<div class="end" id="end"><svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f3d2e"/>
+  <!-- crescent -->
+  <circle cx="226" cy="214" r="118" fill="#f5d77a"/>
+  <circle cx="276" cy="184" r="104" fill="#0f3d2e"/>
+  <!-- star -->
+  <path d="M352 150 l11 26 28 2 -21 18 7 27 -25 -15 -25 15 7 -27 -21 -18 28 -2z" fill="#f5d77a"/>
+  <!-- band: the five times -->
+  <rect x="88" y="372" width="336" height="44" rx="22" fill="#164e3b"/>
+  <circle cx="132" cy="394" r="9" fill="#5fae8c"/>
+  <circle cx="194" cy="394" r="9" fill="#5fae8c"/>
+  <circle cx="256" cy="394" r="14" fill="#f5d77a"/>
+  <circle cx="318" cy="394" r="9" fill="#5fae8c"/>
+  <circle cx="380" cy="394" r="9" fill="#5fae8c"/>
+</svg>
+<h1>vibe-shalat-reminder</h1><p>Prayer-time reminders for Claude Code</p>
+<code>/plugin install vibe-shalat-reminder --marketplace hadiindrawan/vibe-shalat-reminder</code>
+<div class="tag">Open source · MIT · github.com/hadiindrawan/vibe-shalat-reminder</div></div>
+<script src="video.js"></script></body></html>
