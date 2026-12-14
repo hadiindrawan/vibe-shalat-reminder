@@ -5,9 +5,15 @@ small band above the prompt shows the next prayer and a countdown, today's
 five times, a quiet heads-up 10 minutes before, and a green reminder when the
 time comes.
 
-![Demo: the band above the Claude Code prompt, cycling through the normal state (Next: Asr 15:14 · in 2h 59m with today's five times), collapsed, the 10-minute heads-up, and the green "It's time for Asr" state with Done praying and Remind in 10 min](docs/demo.gif)
+**In the terminal**
 
-<sub>Mockup of the band in a Claude Code terminal, cycling through normal (12:15), collapsed, the heads-up (15:04) and prayer time (15:14, with the optional adzan pause on). Exact colours follow your Claude Code theme.</sub>
+![Demo in the terminal: the band above the Claude Code prompt, cycling through the normal state (Next: Asr 15:14 · in 2h 59m with today's five times), collapsed, the 10-minute heads-up, and the green "It's time for Asr" state with Done praying and Remind in 10 min](docs/demo.gif)
+
+**In the Claude Desktop app (Code tab)**
+
+![Demo in the Claude Desktop app: the same band above the prompt box in the Code tab, cycling through the normal, collapsed, heads-up and prayer-time states](docs/demo-desktop.gif)
+
+<sub>Mockups of the band, cycling through normal (12:15), collapsed, the heads-up (15:04) and prayer time (15:14, with the optional adzan pause on). The band's text is what the mod draws; the surrounding app is drawn for the demo, and exact colours follow your theme.</sub>
 
 ## What it does
 
@@ -157,7 +163,7 @@ npm test             # core: time math, city lookup, cache, alerts, i18n, CLI (A
 npm run test:plugin  # the band, run by Claude Code's own test host
 npm run typecheck
 npm run validate     # claude plugin validate .
-scripts/demo/build.sh   # rebuild docs/demo.gif (needs ffmpeg and Playwright)
+scripts/demo/build.sh   # rebuild the demo GIFs in docs/ (needs ffmpeg and Playwright)
 claude --plugin-dir .   # try the band from this checkout
 ```
 
