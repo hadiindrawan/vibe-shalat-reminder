@@ -1,11 +1,41 @@
-# vibe-shalat-reminder
+<div align="center">
 
-[![CI](https://github.com/hadiindrawan/vibe-shalat-reminder/actions/workflows/ci.yml/badge.svg)](https://github.com/hadiindrawan/vibe-shalat-reminder/actions/workflows/ci.yml)
+<img src=".claude-plugin/icon.png" width="128" height="128" alt="vibe-shalat-reminder icon: a crescent and star above a row of five dots, one for each prayer">
 
-A Claude Code mod that keeps the five daily prayers in view while you work. A
-small band above the prompt shows the next prayer and a countdown, today's
-five times, a quiet heads-up 10 minutes before, and a green reminder when the
-time comes.
+<h1>vibe-shalat-reminder</h1>
+
+<p><b>Prayer-time reminders for Claude Code</b></p>
+
+<p>
+A band above the prompt that keeps the five daily prayers in view while you code:<br>
+the next prayer and a countdown, today's times, a quiet heads-up 10 minutes before,<br>
+and a green reminder at adzan. Optionally, your prompts wait until you've prayed.
+</p>
+
+<p>
+<a href="https://github.com/hadiindrawan/vibe-shalat-reminder/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/hadiindrawan/vibe-shalat-reminder/actions/workflows/ci.yml/badge.svg"></a>
+<a href=".claude-plugin/plugin.json"><img alt="Plugin version" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fhadiindrawan%2Fvibe-shalat-reminder%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&prefix=v&label=plugin&color=0f3d2e"></a>
+<a href="https://claude.com/claude-code"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757"></a>
+<a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/hadiindrawan/vibe-shalat-reminder?color=blue"></a>
+<a href="#adding-a-language"><img alt="Languages: English and Indonesian" src="https://img.shields.io/badge/languages-English%20%C2%B7%20Indonesia-5fae8c"></a>
+<a href="CONTRIBUTING.md"><img alt="Pull requests welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen"></a>
+</p>
+
+<p>
+<a href="#install">Install</a> ·
+<a href="#what-it-does">What It Does</a> ·
+<a href="#configuration">Configuration</a> ·
+<a href="#pause-at-adzan">Pause at Adzan</a> ·
+<a href="#the-shalat-cli">CLI</a> ·
+<a href="#architecture">Architecture</a> ·
+<a href="#adding-a-language">Add a Language</a> ·
+<a href="CONTRIBUTING.md">Contributing</a> ·
+<a href="SECURITY.md">Security</a>
+</p>
+
+</div>
+
+---
 
 **In the terminal**
 
